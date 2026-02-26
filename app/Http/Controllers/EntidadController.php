@@ -30,12 +30,22 @@ class EntidadController extends Controller
     {
         $validatedData = $request->validate([
             
-            'nombre' => 'required|string|max:191',
-            'nit' => 'required|string|max:191',
+            'nombre' => 'required|string|max:191|unique:entidades,nombre',
+            'nit' => 'required|string|max:191|unique:entidades,nit',
             'direccion' => 'nullable|string|max:191',
             'telefono' => 'nullable|string|max:191',
             'email' => 'nullable|email|max:191',
-        ]);
+        ],
+        [
+            'nombre.required' => 'El nombre es obligatorio',
+            'nombre.unique' => 'Este nombre ya está registrado',
+            'nombre.max' => 'El nombre no puede exceder los 255 caracteres',
+            'nit.required' => 'El NIT es obligatorio',
+            'nit.unique' => 'Este NIT ya está registrado',
+            'nit.max' => 'El NIT no puede exceder los 255 caracteres',
+            'email.email' => 'El correo no es válido',
+        ]
+        );
 
         $entidad = Entidad::create($validatedData);
         return response()->json($entidad, Response::HTTP_CREATED);
@@ -75,10 +85,20 @@ class EntidadController extends Controller
         }
 
         $validatedData = $request->validate([
-            'nombre' => 'sometimes|required|string|max:255',
+            'nombre' => 'sometimes|required|string|max:255|unique:entidades,nombre,'. $id,
+            'nit' => 'sometimes|required|string|max:255|unique:entidades,nit,'. $id,
             'direccion' => 'nullable|string|max:255',
             'telefono' => 'nullable|string|max:15',
             'email' => 'nullable|email|max:255',
+        ],
+        [
+            'nombre.required' => 'El nombre es obligatorio',
+            'nombre.unique' => 'Este nombre ya está registrado',
+            'nombre.max' => 'El nombre no puede exceder los 255 caracteres',
+            'nit.required' => 'El NIT es obligatorio',
+            'nit.unique' => 'Este NIT ya está registrado',
+            'nit.max' => 'El NIT no puede exceder los 255 caracteres',
+            'email.email' => 'El correo no es válido',
         ]);
 
         $entidad->update($validatedData);
@@ -101,5 +121,20 @@ class EntidadController extends Controller
 
         $entidad->delete();
         return response()->json(['message' => 'Entidad eliminada correctamente'], Response::HTTP_OK);
+    }
+
+
+    // funcion de traer conctatos de entidad especifica
+    public function contactos($id)
+    {
+        $entidad = Entidad::with('contactos')->find($id);
+
+        if (!$entidad) {
+            return response()->json([
+                'message' => 'Entidad no encontrada'
+            ], 404);
+        }
+
+        return response()->json($entidad->contactos);
     }
 }

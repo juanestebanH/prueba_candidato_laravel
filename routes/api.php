@@ -17,6 +17,8 @@ use Illuminate\Support\Facades\Route;
 |
 */
 Route::apiResource('entidades', EntidadController::class);
+Route::apiResource('contactos', ContactoController::class);
+Route::get('entidades/{entidad}/contactos', [EntidadController::class, 'contactos']);
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
